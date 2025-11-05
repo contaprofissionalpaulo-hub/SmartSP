@@ -1,0 +1,72 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install & Build (se for projeto Node)
+        run: |
+          if [ -f package.json ]; then
+            npm ci
+            npm run build || true
+          fi
+
+      - name: Determine publish directory
+        id: publish
+        run: |
+          if [ -d ./build ]; then
+            echo "dir=build" >> $GITHUB_OUTPUT
+          elif [ -d ./dist ]; then
+            echo "dir=dist" >> $GITHUB_OUTPUT
+          elif [ -d ./public ]; then
+            echo "dir=public" >> $GITHUB_OUTPUT
+
+
+          else
+            echo "dir=." >> $GITHUB_OUTPUT
+          fi
+        shell: bash
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          publish_dir: ${{ steps.publish.outputs.dir }}
+          publish_branch: gh-pages
+
+      - name: Notify
+        run: echo "Site 'SmartStoreSP' publicado em gh-pages (se o build produziu arquivos)."
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartStoreSP</title>
+</head>
+<body>
+  <header>
+    <h1>SmartStoreSP</h1>
+    <p>Site publicado com GitHub Pages — substitua este arquivo pelo seu site real.</p>
+  </header>
+</body>
+</html>
+
+SmartStoreSP.com.br
